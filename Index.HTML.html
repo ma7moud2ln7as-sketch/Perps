@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Pair — Workout, Meal & Grocery Planner</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap');
+
+:root{
+  --bg:#131F1A; --surface:#1B2A23; --surface-2:#23352C; --line:#3A4C42;
+  --text:#EDEAE0; --text-dim:#93A599;
+  --amber:#E8A33D; --sage:#8CB388; --clay:#CE7A50;
+  --bad:#E2604F; --good:#7FBF8C; --mid:#E8C13D;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);}
+body{font-family:'Inter',sans-serif;padding:16px 14px 90px;max-width:480px;margin:0 auto;min-height:100vh;}
+.eyebrow{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:var(--amber);margin:0 0 4px;}
+h1{font-family:'Fraunces',serif;font-weight:700;font-size:30px;line-height:1.05;margin:0 0 12px;letter-spacing:-0.01em;}
+h2{font-family:'Fraunces',serif;font-weight:600;font-size:19px;margin:0 0 10px;}
+.sub{color:var(--text-dim);font-size:13px;line-height:1.5;}
+
+.profile-switch{display:flex;gap:8px;margin-bottom:16px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:5px;}
+.profile-switch button{flex:1;padding:10px;border:none;border-radius:9px;background:transparent;color:var(--text-dim);font-family:'Inter',sans-serif;font-weight:600;font-size:14px;cursor:pointer;}
+.profile-switch button.active{background:var(--amber);color:#14201B;}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px;}
+.card-label{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-dim);margin:0 0 10px;}
+select,input[type=number],input[type=text],input[type=date],textarea{
+  width:100%;background:var(--surface-2);border:1px solid var(--line);color:var(--text);
+  padding:10px 11px;border-radius:9px;font-family:'Inter',sans-serif;font-size:14.5px;outline:none;
+}
+select:focus,input:focus,textarea:focus{border-color:var(--amber);}
+label.field{display:block;font-size:11.5px;color:var(--text-dim);margin:9px 0 5px;}
+label.field:first-child{margin-top:0;}
+.row2{display:flex;gap:8px;}
+.row2>div{flex:1;}
+.row3{display:flex;gap:8px;}
+.row3>div{flex:1;}
+
+button.pill{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:0.05em;text-transform:uppercase;background:var(--surface-2);border:1px solid var(--line);color:var(--text-dim);padding:7px 10px;border-radius:20px;cursor:pointer;}
+button.pill.active{background:var(--amber);border-color:var(--amber);color:#14201B;font-weight:600;}
+.pillrow{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;}
+
+button.addbtn{width:100%;background:transparent;border:1px dashed var(--line);color:var(--text-dim);padding:11px;border-radius:9px;font-family:'Inter',sans-serif;font-size:13px;cursor:pointer;margin-top:4px;}
+button.addbtn:active{background:var(--surface-2);}
+button.savebtn{width:100%;background:var(--sage);color:#14201B;border:none;padding:10px;border-radius:9px;font-weight:600;font-family:'Inter',sans-serif;font-size:13px;cursor:pointer;margin-top:8px;}
+button.smallbtn{background:var(--surface-2);border:1px solid var(--line);color:var(--text-dim);padding:6px 10px;border-radius:8px;font-size:11.5px;cursor:pointer;font-family:'Inter',sans-serif;}
+button.dangerbtn{background:transparent;border:none;color:var(--bad);font-size:14px;cursor:pointer;padding:2px 6px;}
+
+.ex-row{border-bottom:1px solid var(--line);padding:10px 0;}
+.ex-row:last-child{border-bottom:none;}
+.ex-name{font-weight:600;font-size:14px;}
+.ex-target{color:var(--text-dim);font-size:12px;font-family:'IBM Plex Mono',monospace;margin:2px 0 8px;}
+.ex-log{display:flex;gap:8px;}
+.ex-log input{font-size:13px;padding:8px 9px;}
+
+.tabbar{position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--line);display:flex;max-width:480px;margin:0 auto;}
+.tabbar button{flex:1;background:none;border:none;color:var(--text-dim);padding:12px 4px 10px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.05em;text-transform:uppercase;cursor:pointer;}
+.tabbar button.active{color:var(--amber);}
+.tabbar .ic{display:block;font-size:17px;margin-bottom:2px;}
+
+.tabpanel{display:none;}
+.tabpanel.active{display:block;}
+
+.macro-mini{display:flex;gap:10px;flex-wrap:wrap;font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--text-dim);margin-top:8px;}
+.macro-mini b{color:var(--text);}
+
+.recipe-card{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px;background:var(--surface-2);}
+.recipe-title{font-weight:600;font-size:14.5px;display:flex;justify-content:space-between;align-items:center;}
+.ing-row{display:flex;gap:6px;margin-top:6px;align-items:center;}
+.ing-row select{flex:2;}
+.ing-row input{flex:1;}
+
+.day-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:10px;}
+.day-tabs button{flex:0 0 auto;font-family:'IBM Plex Mono',monospace;font-size:11px;background:var(--surface-2);border:1px solid var(--line);color:var(--text-dim);padding:8px 12px;border-radius:9px;cursor:pointer;white-space:nowrap;}
+.day-tabs button.active{background:var(--amber);border-color:var(--amber);color:#14201B;font-weight:600;}
+
+.slot{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px;}
+.slot-label{font-family:'IBM Plex Mono',monospace;font-size:10.5px;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-dim);margin-bottom:6px;}
+
+.grocery-item{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px;}
+.grocery-item .amt{font-family:'IBM Plex Mono',monospace;color:var(--amber);}
+.grocery-cat{font-family:'IBM Plex Mono',monospace;font-size:10.5px;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-dim);margin:14px 0 4px;}
+
+.weight-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-family:'IBM Plex Mono',monospace;font-size:13px;}
+.chart-wrap{margin:10px 0;}
+.photo-log-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px;}
+.check-btn{width:22px;height:22px;border-radius:6px;border:1px solid var(--line);background:var(--surface-2);cursor:pointer;color:var(--good);font-size:14px;}
+.check-btn.done{background:var(--good);color:#14201B;border-color:var(--good);}
+
+.footnote{font-size:11px;color:var(--text-dim);line-height:1.6;padding:0 4px;margin-top:14px;}
+.footnote b{color:var(--text);}
+.good{color:var(--good);}
+.mid{color:var(--mid);}
+.bad{color:var(--bad);}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
+</head>
+<body>
+
+<p class="eyebrow">Together</p>
+<h1>Pair Planner</h1>
+
+<div class="profile-switch">
+  <button id="btnHer" class="active">You</button>
+  <button id="btnHim">Him</button>
+</div>
+
+<!-- WORKOUTS -->
+<div class="tabpanel active" id="tab-workouts">
+  <div class="card">
+    <p class="card-label" id="wkGoalLabel"></p>
+    <div class="day-tabs" id="wkDayTabs"></div>
+    <div id="wkExercises"></div>
+  </div>
+  <p class="footnote"><b>Progression tip:</b> when all sets feel easy at the top of your rep range for two sessions in a row, add weight next time. Log what you actually lift below each exercise so next week's numbers are a real starting point, not a guess.</p>
+</div>
+
+<!-- MEALS -->
+<div class="tabpanel" id="tab-meals">
+  <div class="pillrow">
+    <button class="pill active" data-msub="plan">This week</button>
+    <button class="pill" data-msub="recipes">Recipe library</button>
+  </div>
+
+  <div id="meal-plan-view">
+    <div class="pillrow">
+      <button class="smallbtn" id="repeatWeekBtn">🔁 Repeat last week</button>
+      <button class="smallbtn" id="newWeekBtn">🗑 Start new week</button>
+    </div>
+    <div class="card">
+      <p class="card-label" id="mealTargetLabel"></p>
+      <div class="day-tabs" id="mealDayTabs"></div>
+      <div class="macro-mini" id="dayTotalOut" style="margin-bottom:12px;"></div>
+      <div id="mealSlots"></div>
+    </div>
+  </div>
+
+  <div id="meal-recipes-view" style="display:none;">
+    <button class="addbtn" id="addRecipeBtn">+ Add a recipe</button>
+    <div class="card" id="newRecipeForm" style="display:none;">
+      <p class="card-label">New recipe</p>
+      <label class="field">Recipe name</label>
+      <input type="text" id="rName" placeholder="e.g. Chicken & rice bowl">
+      <label class="field">Meal type</label>
+      <select id="rType"><option value="breakfast">Breakfast</option><option value="lunch">Lunch</option><option value="dinner">Dinner</option><option value="snack">Snack</option></select>
+      <label class="field">Base servings</label>
+      <input type="number" id="rServings" value="1" min="1">
+      <label class="field">Ingredients — change the food in any row and its grams auto-adjust to keep that ingredient's protein/carb/fat contribution the same</label>
+      <div id="rIngredients"></div>
+      <button class="addbtn" id="addIngRow">+ Add ingredient</button>
+      <div class="macro-mini" id="rMacroPreview"></div>
+      <button class="savebtn" id="saveRecipe">Save recipe</button>
+    </div>
+    <div id="recipeList"></div>
+  </div>
+</div>
+
+<!-- SWAP -->
+<div class="tabpanel" id="tab-swap">
+  <div class="card">
+    <p class="card-label">Plan calls for</p>
+    <select id="swapOrig"></select>
+    <label class="field">Amount (g)</label>
+    <input type="number" id="swapOrigGrams" value="150" min="1">
+  </div>
+  <div class="card">
+    <p class="card-label">I'd rather eat</p>
+    <select id="swapWith"></select>
+  </div>
+  <div class="card">
+    <div class="pillrow" id="swapMatchToggle">
+      <button class="pill active" data-m="protein">Protein</button>
+      <button class="pill" data-m="carbs">Carbs</button>
+      <button class="pill" data-m="fat">Fat</button>
+      <button class="pill" data-m="calories">Calories</button>
+    </div>
+    <p class="card-label" style="margin-bottom:2px;">Eat this much instead</p>
+    <h2 id="swapGramsOut">—</h2>
+    <input type="range" id="swapSlider" min="1" max="500" value="150" style="width:100%;accent-color:var(--amber);">
+    <div class="macro-mini" id="swapDeltas" style="margin-top:10px;"></div>
+  </div>
+</div>
+
+<!-- GROCERIES -->
+<div class="tabpanel" id="tab-groceries">
+  <div class="card">
+    <p class="card-label">This week's shopping list</p>
+    <p class="sub" style="margin-bottom:10px;">Auto-built from every recipe assigned in the meal planner, combined for both of you. Tap an item as you grab it.</p>
+    <div id="groceryList"></div>
+  </div>
+</div>
+
+<!-- PROGRESS -->
+<div class="tabpanel" id="tab-progress">
+  <div class="card">
+    <p class="card-label">Weight log</p>
+    <div class="row2">
+      <div><label class="field">Date</label><input type="date" id="wDate"></div>
+      <div><label class="field">Weight (kg)</label><input type="number" id="wKg" step="0.1"></div>
+    </div>
+    <button class="savebtn" id="logWeight">Log weight</button>
+    <div class="chart-wrap" id="weightChart"></div>
+    <div id="weightHistory"></div>
+  </div>
+
+  <div class="card">
+    <p class="card-label">Progress photo checklist</p>
+    <p class="sub" style="margin-bottom:10px;">This app can't store your actual photos — take them in your camera app as usual, then check off here so you can see how consistent you're being.</p>
+    <div class="row2">
+      <div><label class="field">Date</label><input type="date" id="pDate"></div>
+      <div><label class="field">Note (optional)</label><input type="text" id="pNote" placeholder="e.g. front + side"></div>
+    </div>
+    <button class="savebtn" id="logPhoto">Log photo taken</button>
+    <div id="photoHistory"></div>
+  </div>
+</div>
+
+<div class="tabbar">
+  <button class="tabbtn active" data-tab="workouts"><span class="ic">◆</span>Workouts</button>
+  <button class="tabbtn" data-tab="meals"><span class="ic">✦</span>Meals</button>
+  <button class="tabbtn" data-tab="swap"><span class="ic">⇄</span>Swap</button>
+  <button class="tabbtn" data-tab="groceries"><span class="ic">▤</span>Groceries</button>
+  <button class="tabbtn" data-tab="progress"><span class="ic">▲</span>Progress</button>
+</div>
+
+<script>
+/* ---------- FIREBASE (shared recipe library) ---------- */
+const firebaseConfig = {
+  apiKey: "AIzaSyANN_xAjwm4zZl37ZzDofw22BxLtm-F9JE",
+  authDomain: "pair-planner-7d20b.firebaseapp.com",
+  projectId: "pair-planner-7d20b",
+  storageBucket: "pair-planner-7d20b.firebasestorage.app",
+  messagingSenderId: "602115949299",
+  appId: "1:602115949299:web:d0173a68ca9881aea2ed86"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+const recipesCollection = db.collection('recipes');
+
+/* ---------- FOOD DATABASE ---------- */
+const FOODS = {
+  protein: [
+    {n:"Chicken breast, cooked", cal:165, p:31, c:0, f:3.6},
+    {n:"Chicken thigh, cooked", cal:209, p:26, c:0, f:10.9},
+    {n:"Chicken drumstick, cooked", cal:172, p:28, c:0, f:5.7},
+    {n:"Turkey breast, cooked", cal:135, p:30, c:0, f:1},
+    {n:"Turkey, ground, cooked", cal:189, p:27, c:0, f:8},
+    {n:"Duck breast, cooked", cal:201, p:23, c:0, f:11},
+    {n:"Salmon, cooked", cal:206, p:22, c:0, f:13},
+    {n:"Tuna, canned in water", cal:116, p:26, c:0, f:0.8},
+    {n:"Tuna steak, cooked", cal:184, p:30, c:0, f:6.3},
+    {n:"Tilapia, cooked", cal:128, p:26, c:0, f:2.7},
+    {n:"Cod, cooked", cal:105, p:23, c:0, f:0.9},
+    {n:"Shrimp, cooked", cal:99, p:24, c:0.2, f:0.3},
+    {n:"Sardines, canned", cal:208, p:24.6, c:0, f:11.5},
+    {n:"Mussels, cooked", cal:172, p:24, c:7.4, f:4.5},
+    {n:"Beef sirloin, lean, cooked", cal:201, p:29, c:0, f:8.7},
+    {n:"Beef tenderloin, cooked", cal:227, p:26, c:0, f:13},
+    {n:"Ground beef 90/10, cooked", cal:217, p:26, c:0, f:12},
+    {n:"Ground beef 80/20, cooked", cal:254, p:25, c:0, f:17},
+    {n:"Beef flank steak, cooked", cal:192, p:28, c:0, f:8},
+    {n:"Lamb, cooked", cal:258, p:25, c:0, f:17},
+    {n:"Beef bacon, cooked", cal:400, p:31, c:1.5, f:30},
+    {n:"Shawarma, chicken", cal:215, p:21, c:5, f:12},
+    {n:"Shawarma, beef", cal:245, p:22, c:4, f:16},
+    {n:"Kofta, beef/lamb, grilled", cal:250, p:21, c:2, f:18},
+    {n:"Kebab, grilled cubes", cal:220, p:26, c:0.5, f:12},
+    {n:"Ful medames (fava beans, cooked)", cal:110, p:7.6, c:19, f:0.6},
+    {n:"Taameya (Egyptian falafel), fried", cal:333, p:13.3, c:31.8, f:17.8},
+    {n:"Roumy cheese", cal:400, p:25, c:2, f:32},
+    {n:"Gebna beida (Egyptian white cheese)", cal:264, p:14, c:4.1, f:21},
+    {n:"Labneh", cal:150, p:5.5, c:4, f:13},
+    {n:"Tofu, firm", cal:76, p:8, c:1.9, f:4.8},
+    {n:"Tofu, silken", cal:55, p:5.5, c:2, f:2.7},
+    {n:"Tempeh", cal:192, p:20, c:7.6, f:11},
+    {n:"Seitan", cal:370, p:75, c:14, f:1.9},
+    {n:"Edamame, cooked", cal:121, p:11, c:10, f:5},
+    {n:"Eggs, whole, cooked", cal:155, p:13, c:1.1, f:11},
+    {n:"Egg whites", cal:52, p:11, c:0.7, f:0.2},
+    {n:"Greek yogurt, plain, nonfat", cal:59, p:10, c:3.6, f:0.4},
+    {n:"Greek yogurt, plain, full fat", cal:97, p:9, c:4, f:5},
+    {n:"Regular yogurt, plain", cal:61, p:3.5, c:4.7, f:3.3},
+    {n:"Skyr", cal:63, p:11, c:4, f:0.2},
+    {n:"Milk, whole", cal:61, p:3.2, c:4.8, f:3.3},
+    {n:"Milk, skim", cal:34, p:3.4, c:5, f:0.1},
+    {n:"Cottage cheese, low fat", cal:72, p:12, c:3, f:1},
+    {n:"Whey protein powder", cal:400, p:80, c:8, f:6.5},
+    {n:"Lentils, cooked", cal:116, p:9, c:20, f:0.4},
+    {n:"Black beans, cooked", cal:132, p:8.9, c:24, f:0.5},
+    {n:"Chickpeas, cooked", cal:164, p:8.9, c:27, f:2.6},
+    {n:"Kidney beans, cooked", cal:127, p:8.7, c:22.8, f:0.5},
+    {n:"Pinto beans, cooked", cal:143, p:9, c:26, f:0.7},
+    {n:"Split peas, cooked", cal:118, p:8.3, c:21, f:0.4},
+    {n:"Fish fillet, breaded, fried", cal:232, p:13, c:15, f:13},
+    {n:"Liver, beef, cooked", cal:191, p:29, c:3.9, f:4.9},
+    {n:"Rabbit, cooked", cal:173, p:33, c:0, f:3.5},
+    {n:"Crab meat, cooked", cal:97, p:20, c:0, f:1.5},
+    {n:"Calamari, cooked", cal:175, p:18, c:6.6, f:8},
+  ],
+  carb: [
+    {n:"White rice, cooked", cal:130, p:2.7, c:28, f:0.3},
+    {n:"Brown rice, cooked", cal:123, p:2.6, c:26, f:1},
+    {n:"Basmati rice, cooked", cal:121, p:3.5, c:25, f:0.4},
+    {n:"Wild rice, cooked", cal:101, p:4, c:21, f:0.3},
+    {n:"Quinoa, cooked", cal:120, p:4.4, c:21, f:1.9},
+    {n:"Oatmeal, cooked", cal:71, p:2.5, c:12, f:1.5},
+    {n:"Oats, rolled, dry", cal:389, p:17, c:66, f:7},
+    {n:"Sweet potato, cooked", cal:90, p:2, c:21, f:0.1},
+    {n:"Potato, cooked", cal:87, p:1.9, c:20, f:0.1},
+    {n:"Mashed potato", cal:113, p:2, c:17, f:4.2},
+    {n:"French fries, baked", cal:185, p:2.8, c:29, f:6.7},
+    {n:"Butternut squash, cooked", cal:40, p:0.9, c:10.5, f:0.1},
+    {n:"Whole wheat bread", cal:247, p:13, c:41, f:3.4},
+    {n:"White bread", cal:265, p:9, c:49, f:3.2},
+    {n:"Sourdough bread", cal:289, p:11.5, c:56, f:1.9},
+    {n:"Baladi bread (Egyptian flatbread)", cal:275, p:9, c:55, f:1.7},
+    {n:"Pita bread", cal:275, p:9.1, c:55.7, f:1.2},
+    {n:"Pasta, cooked", cal:131, p:5, c:25, f:1.1},
+    {n:"Whole wheat pasta, cooked", cal:124, p:5.3, c:26, f:1.1},
+    {n:"Couscous, cooked", cal:112, p:3.8, c:23, f:0.2},
+    {n:"Koshari (rice, lentils, pasta, chickpeas mix)", cal:150, p:5, c:25, f:3},
+    {n:"Freekeh, cooked", cal:150, p:6, c:30, f:1},
+    {n:"Barley, cooked", cal:123, p:2.3, c:28, f:0.4},
+    {n:"Buckwheat, cooked", cal:92, p:3.4, c:20, f:0.6},
+    {n:"Corn, cooked", cal:96, p:3.4, c:21, f:1.5},
+    {n:"Tortilla, flour", cal:312, p:8.2, c:51, f:8.5},
+    {n:"Rice cakes", cal:387, p:8, c:82, f:2.8},
+    {n:"Cereal, corn flakes", cal:357, p:7.5, c:84, f:0.9},
+    {n:"Granola", cal:471, p:10, c:64, f:20},
+    {n:"Crackers, plain", cal:421, p:9, c:70, f:11},
+    {n:"Banana", cal:89, p:1.1, c:23, f:0.3},
+    {n:"Apple", cal:52, p:0.3, c:14, f:0.2},
+    {n:"Grapes", cal:69, p:0.7, c:18, f:0.2},
+    {n:"Oranges", cal:47, p:0.9, c:12, f:0.1},
+    {n:"Mango", cal:60, p:0.8, c:15, f:0.4},
+    {n:"Dates", cal:282, p:2.5, c:75, f:0.4},
+    {n:"Strawberries", cal:32, p:0.7, c:7.7, f:0.3},
+    {n:"Watermelon", cal:30, p:0.6, c:7.6, f:0.2},
+    {n:"Pineapple", cal:50, p:0.5, c:13, f:0.1},
+    {n:"Honey", cal:304, p:0.3, c:82, f:0},
+    {n:"Jam / preserves", cal:250, p:0.4, c:63, f:0.1},
+  ],
+  fat: [
+    {n:"Tahini", cal:595, p:17, c:21, f:54},
+    {n:"Olive oil", cal:884, p:0, c:0, f:100},
+    {n:"Coconut oil", cal:862, p:0, c:0, f:100},
+    {n:"Avocado oil", cal:884, p:0, c:0, f:100},
+    {n:"Avocado", cal:160, p:2, c:8.5, f:14.7},
+    {n:"Almonds", cal:579, p:21, c:22, f:50},
+    {n:"Cashews", cal:553, p:18, c:30, f:44},
+    {n:"Pistachios", cal:560, p:20, c:28, f:45},
+    {n:"Peanuts", cal:567, p:26, c:16, f:49},
+    {n:"Peanut butter", cal:588, p:25, c:20, f:50},
+    {n:"Almond butter", cal:614, p:21, c:19, f:56},
+    {n:"Walnuts", cal:654, p:15, c:14, f:65},
+    {n:"Macadamia nuts", cal:718, p:7.9, c:14, f:76},
+    {n:"Pecans", cal:691, p:9.2, c:14, f:72},
+    {n:"Chia seeds", cal:486, p:17, c:42, f:31},
+    {n:"Flaxseeds, ground", cal:534, p:18, c:29, f:42},
+    {n:"Pumpkin seeds", cal:559, p:30, c:11, f:49},
+    {n:"Sunflower seeds", cal:584, p:21, c:20, f:51},
+    {n:"Butter", cal:717, p:0.9, c:0.1, f:81},
+    {n:"Ghee", cal:876, p:0.3, c:0, f:99.5},
+    {n:"Margarine", cal:717, p:0.2, c:0.9, f:80.5},
+    {n:"Cream cheese", cal:342, p:6, c:4.1, f:34},
+    {n:"Cheddar cheese", cal:403, p:25, c:1.3, f:33},
+    {n:"Parmesan cheese", cal:392, p:35.8, c:3.2, f:26},
+    {n:"Feta cheese", cal:264, p:14, c:4.1, f:21},
+    {n:"Mozzarella, part-skim", cal:254, p:24, c:2.8, f:16},
+    {n:"Halloumi", cal:321, p:21, c:2, f:25},
+    {n:"Coconut, shredded", cal:660, p:6.9, c:23.7, f:64.5},
+    {n:"Coconut milk, canned", cal:230, p:2.3, c:5.5, f:24},
+    {n:"Dark chocolate (70%+)", cal:598, p:7.8, c:45.9, f:42.6},
+    {n:"Mayonnaise", cal:680, p:1, c:0.6, f:75},
+    {n:"Salad dressing, ranch", cal:430, p:1, c:6, f:44},
+  ],
+  veg: [
+    {n:"Broccoli, cooked", cal:35, p:2.4, c:7, f:0.4},
+    {n:"Spinach, raw", cal:23, p:2.9, c:3.6, f:0.4},
+    {n:"Kale, raw", cal:49, p:4.3, c:8.8, f:0.9},
+    {n:"Cauliflower, cooked", cal:23, p:1.8, c:4.1, f:0.5},
+    {n:"Brussels sprouts, cooked", cal:36, p:2.6, c:7.1, f:0.5},
+    {n:"Zucchini, cooked", cal:17, p:1.2, c:3.1, f:0.3},
+    {n:"Eggplant, cooked", cal:35, p:0.8, c:8.6, f:0.2},
+    {n:"Carrots, cooked", cal:35, p:0.8, c:8.2, f:0.2},
+    {n:"Carrots, raw", cal:41, p:0.9, c:9.6, f:0.2},
+    {n:"Bell peppers, raw", cal:31, p:1, c:6, f:0.3},
+    {n:"Mushrooms, cooked", cal:28, p:2.5, c:5.3, f:0.5},
+    {n:"Green beans, cooked", cal:35, p:1.9, c:8, f:0.2},
+    {n:"Tomato, raw", cal:18, p:0.9, c:3.9, f:0.2},
+    {n:"Cucumber, raw", cal:15, p:0.7, c:3.6, f:0.1},
+    {n:"Asparagus, cooked", cal:22, p:2.4, c:4.1, f:0.2},
+    {n:"Onion, raw", cal:40, p:1.1, c:9.3, f:0.1},
+    {n:"Garlic, raw", cal:149, p:6.4, c:33, f:0.5},
+    {n:"Lettuce, raw", cal:15, p:1.4, c:2.9, f:0.2},
+    {n:"Cabbage, raw", cal:25, p:1.3, c:5.8, f:0.1},
+    {n:"Peas, cooked", cal:84, p:5.4, c:15.6, f:0.4},
+    {n:"Molokhia (mallow stew, no meat)", cal:48, p:4.4, c:6, f:1},
+    {n:"Bamia (okra stew, no meat)", cal:40, p:2, c:8, f:0.5},
+    {n:"Batates (Egyptian potato stew, no meat)", cal:80, p:1.8, c:15, f:1.5},
+  ],
+};
+function allFoodsFlat(){const flat=[];for(const cat in FOODS){FOODS[cat].forEach(f=>flat.push({...f,key:cat+'::'+f.n}));}return flat;}
+function findFood(key){return allFoodsFlat().find(f=>f.key===key);}
+function foodOptions(selected){
+  const groups={protein:'Protein',carb:'Carbs',fat:'Fats',veg:'Vegetables'};
+  let html='';
+  Object.keys(groups).forEach(cat=>{
+    html+=`<optgroup label="${groups[cat]}">`;
+    FOODS[cat].forEach(f=>{
+      const key=cat+'::'+f.n;
+      html+=`<option value="${key}" ${key===selected?'selected':''}>${f.n}</option>`;
+    });
+    html+='</optgroup>';
+  });
+  return html;
+}
+
+/* ---------- PROFILES ---------- */
+const PROFILES = {
+  her:{label:'You',goal:'Toning + muscle',targetCal:2000,targetP:120,targetC:200,targetF:60},
+  him:{label:'Him',goal:'Fat loss + muscle',targetCal:2600,targetP:165,targetC:250,targetF:75}
+};
+let activeProfile='her';
+
+/* ---------- WORKOUT PROGRAMS ---------- */
+const WORKOUTS = {
+  her:[
+    {day:'Day 1 · Lower (Glutes & Legs)', exercises:[
+      {name:'Goblet Squat', gymAlt:'Barbell Back Squat', target:'3 × 12–15'},
+      {name:'Romanian Deadlift (dumbbell)', gymAlt:'Romanian Deadlift (barbell)', target:'3 × 10–12'},
+      {name:'Walking Lunges', target:'3 × 12/leg'},
+      {name:'Glute Bridge', gymAlt:'Hip Thrust Machine', target:'3 × 15–20'},
+      {name:'Standing Calf Raise', gymAlt:'Calf Raise Machine', target:'3 × 15–20'},
+    ]},
+    {day:'Day 2 · Upper (Push & Pull)', exercises:[
+      {name:'Dumbbell Floor/Bench Press', gymAlt:'Barbell Bench Press', target:'3 × 10–12'},
+      {name:'Bent-Over Row (dumbbell)', gymAlt:'Seated Cable Row', target:'3 × 10–12'},
+      {name:'Seated Shoulder Press', gymAlt:'Shoulder Press Machine', target:'3 × 10–12'},
+      {name:'Bicep Curl', gymAlt:'Cable Bicep Curl', target:'2 × 12–15'},
+      {name:'Tricep Overhead Extension', gymAlt:'Tricep Pushdown (cable)', target:'2 × 12–15'},
+    ]},
+    {day:'Day 3 · Lower (Posterior focus)', exercises:[
+      {name:'Hip Thrust', gymAlt:'Hip Thrust Machine', target:'3 × 12–15'},
+      {name:'Step-Ups', target:'3 × 10/leg'},
+      {name:'Single-Leg RDL', target:'3 × 10/leg'},
+      {name:'Lateral Band Walk', gymAlt:'Cable Hip Abduction', target:'3 × 15 steps'},
+      {name:'Plank', target:'3 × 30–45s'},
+    ]},
+    {day:'Day 4 · Full Body & Core', exercises:[
+      {name:'Dumbbell Thrusters', gymAlt:'Barbell Thrusters', target:'3 × 12'},
+      {name:'Renegade Rows', target:'3 × 10/side'},
+      {name:'Reverse Lunges', target:'3 × 12/leg'},
+      {name:'Mountain Climbers', target:'3 × 30s'},
+      {name:'Bicycle Crunches', gymAlt:'Cable Crunches', target:'3 × 20'},
+    ]},
+  ],
+  him:[
+    {day:'Day 1 · Upper Push', exercises:[
+      {name:'Barbell/Machine Bench Press', target:'3 × 8–10'},
+      {name:'Seated Shoulder Press', target:'3 × 8–10'},
+      {name:'Incline Dumbbell Press', target:'3 × 10–12'},
+      {name:'Tricep Pushdown', target:'3 × 12–15'},
+      {name:'Lateral Raise', target:'2 × 12–15'},
+    ]},
+    {day:'Day 2 · Lower Body', exercises:[
+      {name:'Leg Press or Squat', target:'3 × 10–12'},
+      {name:'Leg Curl', target:'3 × 12–15'},
+      {name:'Walking Lunges', target:'3 × 10/leg'},
+      {name:'Calf Raise', target:'3 × 15–20'},
+      {name:'Plank', target:'3 × 30–45s'},
+    ]},
+    {day:'Day 3 · Upper Pull', exercises:[
+      {name:'Lat Pulldown', target:'3 × 10–12'},
+      {name:'Seated Cable Row', target:'3 × 10–12'},
+      {name:'Face Pull', target:'3 × 15'},
+      {name:'Bicep Curl', target:'3 × 12–15'},
+      {name:'Dead Hang or Assisted Pull-Up', target:'3 × max'},
+    ]},
+    {day:'Day 4 · Full Body + Cardio', exercises:[
+      {name:'Deadlift (light-moderate)', target:'3 × 8'},
+      {name:'Goblet Squat', target:'3 × 12'},
+      {name:'Standing Cable/Band Row', target:'3 × 12'},
+      {name:'Incline Treadmill Walk', target:'20 min'},
+    ]},
+  ],
+};
+
+let currentWkDay=0;
+let wkLocation='home'; // only meaningful for 'her'
+let workoutLogs={}; // key: profile-dayIdx -> {exName: {weight, reps}}
+
+function renderWorkouts(){
+  document.getElementById('wkGoalLabel').textContent = `${PROFILES[activeProfile].label} · ${PROFILES[activeProfile].goal} · 4 days/week`;
+  const tabs=document.getElementById('wkDayTabs');
+  tabs.innerHTML='';
+  WORKOUTS[activeProfile].forEach((d,i)=>{
+    const b=document.createElement('button');
+    b.textContent='Day '+(i+1);
+    if(currentWkDay===i) b.classList.add('active');
+    b.addEventListener('click',()=>{currentWkDay=i;renderWorkouts();});
+    tabs.appendChild(b);
+  });
+  const restBtn=document.createElement('button');
+  restBtn.textContent='Rest';
+  if(currentWkDay==='rest') restBtn.classList.add('active');
+  restBtn.addEventListener('click',()=>{currentWkDay='rest';renderWorkouts();});
+  tabs.appendChild(restBtn);
+
+  const list=document.getElementById('wkExercises');
+
+  if(currentWkDay==='rest'){
+    list.innerHTML=`<h2 style="font-size:16px;margin-bottom:8px;">Rest Day</h2><p class="sub">No structured session today — a walk, stretching, or just letting your muscles recover is the job. Rest days are part of the progress, not a break from it.</p>`;
+    return;
+  }
+
+  let locToggle='';
+  if(activeProfile==='her'){
+    locToggle=`<div class="pillrow" id="wkLocToggle" style="margin-bottom:10px;">
+      <button class="pill ${wkLocation==='home'?'active':''}" data-loc="home">Home</button>
+      <button class="pill ${wkLocation==='gym'?'active':''}" data-loc="gym">Gym</button>
+    </div>`;
+  }
+
+  const day=WORKOUTS[activeProfile][currentWkDay];
+  list.innerHTML=locToggle+`<h2 style="font-size:16px;margin-bottom:8px;">${day.day}</h2>`;
+
+  if(activeProfile==='her'){
+    list.querySelectorAll('[data-loc]').forEach(btn=>{
+      btn.addEventListener('click',()=>{wkLocation=btn.dataset.loc;renderWorkouts();});
+    });
+  }
+
+  const logKey=activeProfile+'-'+currentWkDay;
+  const log=workoutLogs[logKey]||{};
+  day.exercises.forEach(ex=>{
+    const displayName=(activeProfile==='her' && wkLocation==='gym' && ex.gymAlt) ? ex.gymAlt : ex.name;
+    const saved=log[ex.name]||{};
+    const row=document.createElement('div');
+    row.className='ex-row';
+    row.innerHTML=`
+      <div class="ex-name">${displayName}</div>
+      <div class="ex-target">Target: ${ex.target}</div>
+      <div class="ex-log">
+        <input type="text" placeholder="weight used" value="${saved.weight||''}" data-ex="${ex.name}" data-field="weight">
+        <input type="text" placeholder="reps done" value="${saved.reps||''}" data-ex="${ex.name}" data-field="reps">
+      </div>
+    `;
+    list.appendChild(row);
+  });
+  list.querySelectorAll('input').forEach(inp=>{
+    inp.addEventListener('change',()=>{
+      const exName=inp.dataset.ex, field=inp.dataset.field;
+      if(!workoutLogs[logKey]) workoutLogs[logKey]={};
+      if(!workoutLogs[logKey][exName]) workoutLogs[logKey][exName]={};
+      workoutLogs[logKey][exName][field]=inp.value;
+      saveAll();
+    });
+  });
+}
+
+/* ---------- RECIPES & MEAL PLAN ---------- */
+let recipes = [];
+let ingRowCount = 0;
+let mealPlan = {}; // key: day-slot -> {recipeId, gramsHer, gramsHim}
+let previousMealPlan = null;
+let groceryChecked = {};
+const WEEKDAYS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const SLOTS = ['Breakfast','Lunch','Dinner','Snack'];
+let currentMealDay = 0;
+let currentMealSub = 'plan';
+
+function computeDayTotals(dayIdx, profile){
+  let cal=0,p=0,c=0,f=0;
+  SLOTS.forEach(slot=>{
+    const a=mealPlan[dayIdx+'-'+slot];
+    if(!a || !a.recipeId) return;
+    const recipe=recipes.find(r=>r.id===a.recipeId);
+    if(!recipe) return;
+    const baseTotal=recipe.ingredients.reduce((s,i)=>s+i.grams,0)||1;
+    const portion=profile==='her'?(a.gramsHer||0):(a.gramsHim||0);
+    if(portion<=0) return;
+    const m=recipeMacros(recipe);
+    const r=portion/baseTotal;
+    cal+=m.cal*r; p+=m.p*r; c+=m.c*r; f+=m.f*r;
+  });
+  return {cal,p,c,f};
+}
+function pctDelta2(target, val){
+  if(target===0) return '—';
+  const pct=((val-target)/target*100);
+  const sign=pct>0?'+':'';
+  return sign+pct.toFixed(0)+'%';
+}
+function deltaClass2(target, val){
+  if(target===0) return 'good';
+  const pct=Math.abs(val-target)/target*100;
+  if(pct<=8) return 'good';
+  if(pct<=20) return 'mid';
+  return 'bad';
+}
+
+function recipeMacros(recipe){
+  let cal=0,p=0,c=0,f=0;
+  recipe.ingredients.forEach(ing=>{
+    const food=findFood(ing.key);
+    if(!food) return;
+    const r=ing.grams/100;
+    cal+=food.cal*r; p+=food.p*r; c+=food.c*r; f+=food.f*r;
+  });
+  return {cal,p,c,f};
+}
+
+function renderRecipeIngRows(container, ingredients){
+  container.innerHTML='';
+  ingredients.forEach((ing,idx)=>{
+    const row=document.createElement('div');
+    row.className='ing-row';
+    row.innerHTML=`
+      <select data-idx="${idx}">${foodOptions(ing.key)}</select>
+      <input type="number" data-idx="${idx}" value="${ing.grams}" placeholder="g">
+      <button class="dangerbtn" data-remove="${idx}">✕</button>
+    `;
+    container.appendChild(row);
+  });
+}
+
+function newRecipeFormState(){
+  return { ingredients: [{key:'protein::Chicken breast, cooked', grams:150}] };
+}
+let formState = newRecipeFormState();
+let editingId = null;
+
+function refreshRecipeForm(){
+  renderRecipeIngRows(document.getElementById('rIngredients'), formState.ingredients);
+  document.querySelectorAll('#rIngredients select').forEach(sel=>{
+    sel.addEventListener('change',e=>{
+      const idx=e.target.dataset.idx;
+      const ing=formState.ingredients[idx];
+      const oldFood=findFood(ing.key);
+      const oldCat=ing.key.split('::')[0];
+      const macroKey=oldCat==='protein'?'p':oldCat==='carb'?'c':oldCat==='fat'?'f':'cal';
+      const oldMacroAmt=oldFood[macroKey]*ing.grams/100;
+      const newFood=findFood(e.target.value);
+      ing.key=e.target.value;
+      if(newFood[macroKey]>0){
+        ing.grams=Math.max(1, Math.round((oldMacroAmt/newFood[macroKey])*100));
+      }
+      refreshRecipeForm();
+    });
+  });
+  document.querySelectorAll('#rIngredients input').forEach(inp=>{
+    inp.addEventListener('input',e=>{formState.ingredients[e.target.dataset.idx].grams=parseFloat(e.target.value)||0; updateMacroPreview();});
+  });
+  document.querySelectorAll('#rIngredients [data-remove]').forEach(btn=>{
+    btn.addEventListener('click',e=>{
+      formState.ingredients.splice(parseInt(e.target.dataset.remove),1);
+      refreshRecipeForm(); updateMacroPreview();
+    });
+  });
+  updateMacroPreview();
+}
+function updateMacroPreview(){
+  const m=recipeMacros({ingredients:formState.ingredients});
+  const servings=parseFloat(document.getElementById('rServings').value)||1;
+  document.getElementById('rMacroPreview').innerHTML=
+    `<span>Total: <b>${Math.round(m.cal)}</b> cal</span><span>P <b>${m.p.toFixed(0)}g</b></span><span>C <b>${m.c.toFixed(0)}g</b></span><span>F <b>${m.f.toFixed(0)}g</b></span>`+
+    `<span style="width:100%;">Per serving (${servings}): <b>${Math.round(m.cal/servings)}</b> cal, P <b>${(m.p/servings).toFixed(0)}g</b>, C <b>${(m.c/servings).toFixed(0)}g</b>, F <b>${(m.f/servings).toFixed(0)}g</b></span>`;
+}
+
+document.getElementById('addRecipeBtn').addEventListener('click',()=>{
+  editingId=null;
+  formState=newRecipeFormState();
+  document.getElementById('newRecipeForm').style.display='block';
+  document.getElementById('rName').value='';
+  document.getElementById('rType').value='breakfast';
+  document.getElementById('rServings').value=1;
+  refreshRecipeForm();
+});
+function openRecipeForEdit(recipe){
+  editingId=recipe.id;
+  formState={ ingredients: JSON.parse(JSON.stringify(recipe.ingredients)) };
+  document.getElementById('newRecipeForm').style.display='block';
+  document.getElementById('rName').value=recipe.name;
+  document.getElementById('rType').value=recipe.type;
+  document.getElementById('rServings').value=recipe.servings;
+  refreshRecipeForm();
+  document.getElementById('newRecipeForm').scrollIntoView({behavior:'smooth'});
+}
+document.getElementById('addIngRow').addEventListener('click',()=>{
+  formState.ingredients.push({key:'veg::Broccoli, cooked', grams:100});
+  refreshRecipeForm();
+});
+document.getElementById('rServings').addEventListener('input', updateMacroPreview);
+document.getElementById('saveRecipe').addEventListener('click',async ()=>{
+  const name=document.getElementById('rName').value.trim();
+  if(!name || !formState.ingredients.length){ alert('Give it a name and at least one ingredient.'); return; }
+  const data={
+    name,
+    type:document.getElementById('rType').value,
+    servings:parseFloat(document.getElementById('rServings').value)||1,
+    ingredients:JSON.parse(JSON.stringify(formState.ingredients)),
+    updatedAt: Date.now()
+  };
+  const id = editingId || ('r'+Date.now());
+  try{
+    await recipesCollection.doc(id).set(data);
+  }catch(e){
+    alert('Could not sync to the shared library — check your connection. It has not been saved.');
+    return;
+  }
+  editingId=null;
+  document.getElementById('newRecipeForm').style.display='none';
+  // list/meal plan/groceries refresh automatically via the live Firestore listener
+});
+
+function renderRecipeList(){
+  const wrap=document.getElementById('recipeList');
+  if(!recipes.length){ wrap.innerHTML='<p class="sub">No recipes saved yet — add your first one above.</p>'; return; }
+  wrap.innerHTML='';
+  recipes.forEach(r=>{
+    const m=recipeMacros(r);
+    const per=r.servings||1;
+    const card=document.createElement('div');
+    card.className='recipe-card';
+    card.innerHTML=`
+      <div class="recipe-title"><span>${r.name}</span>
+        <span>
+          <button class="smallbtn" data-edit="${r.id}">Edit / Swap</button>
+          <button class="dangerbtn" data-del="${r.id}">✕</button>
+        </span>
+      </div>
+      <div class="sub" style="margin-top:2px;">${r.type} · ${r.servings} serving(s)</div>
+      <div class="macro-mini"><span><b>${Math.round(m.cal/per)}</b> cal/serving</span><span>P <b>${(m.p/per).toFixed(0)}g</b></span><span>C <b>${(m.c/per).toFixed(0)}g</b></span><span>F <b>${(m.f/per).toFixed(0)}g</b></span></div>
+    `;
+    wrap.appendChild(card);
+  });
+  wrap.querySelectorAll('[data-del]').forEach(btn=>{
+    btn.addEventListener('click', async ()=>{
+      if(!confirm('Remove this recipe for both of you?')) return;
+      try{ await recipesCollection.doc(btn.dataset.del).delete(); }
+      catch(e){ alert('Could not remove it — check your connection.'); }
+      // list/meal plan/groceries refresh automatically via the live Firestore listener
+    });
+  });
+  wrap.querySelectorAll('[data-edit]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const recipe=recipes.find(r=>r.id===btn.dataset.edit);
+      if(recipe) openRecipeForEdit(recipe);
+    });
+  });
+}
+
+function renderMealPlan(){
+  document.getElementById('mealTargetLabel').textContent =
+    `${PROFILES[activeProfile].label} target · ${PROFILES[activeProfile].targetCal} cal · P${PROFILES[activeProfile].targetP} C${PROFILES[activeProfile].targetC} F${PROFILES[activeProfile].targetF}`;
+  const tabs=document.getElementById('mealDayTabs');
+  tabs.innerHTML='';
+  WEEKDAYS.forEach((d,i)=>{
+    const b=document.createElement('button');
+    b.textContent=d;
+    if(i===currentMealDay) b.classList.add('active');
+    b.addEventListener('click',()=>{currentMealDay=i;renderMealPlan();});
+    tabs.appendChild(b);
+  });
+  const container=document.getElementById('mealSlots');
+
+  const totals=computeDayTotals(currentMealDay, activeProfile);
+  const t=PROFILES[activeProfile];
+  const totalOut=document.getElementById('dayTotalOut');
+  totalOut.innerHTML=
+    `<span>Planned: <b>${Math.round(totals.cal)}</b>/${t.targetCal} cal (<span class="${deltaClass2(t.targetCal,totals.cal)}">${pctDelta2(t.targetCal,totals.cal)}</span>)</span>`+
+    `<span>P <b>${totals.p.toFixed(0)}</b>/${t.targetP}g</span>`+
+    `<span>C <b>${totals.c.toFixed(0)}</b>/${t.targetC}g</span>`+
+    `<span>F <b>${totals.f.toFixed(0)}</b>/${t.targetF}g</span>`;
+
+  container.innerHTML='';
+  SLOTS.forEach(slot=>{
+    const key=currentMealDay+'-'+slot;
+    const assignment=mealPlan[key]||{recipeId:'',gramsHer:0,gramsHim:0};
+    const div=document.createElement('div');
+    div.className='slot';
+    const options='<option value="">— choose a recipe —</option>'+recipes.map(r=>`<option value="${r.id}" ${r.id===assignment.recipeId?'selected':''}>${r.name}</option>`).join('');
+    div.innerHTML=`
+      <div class="slot-label">${slot}</div>
+      <select data-key="${key}" class="slotSelect">${options}</select>
+    `;
+    if(assignment.recipeId){
+      const recipe=recipes.find(r=>r.id===assignment.recipeId);
+      if(recipe){
+        const m=recipeMacros(recipe);
+        const per100 = {cal:m.cal/ (recipe.ingredients.reduce((s,i)=>s+i.grams,0)||1)};
+        div.innerHTML+=`
+          <div class="row2" style="margin-top:8px;">
+            <div><label class="field">Your portion (g of total mix)</label><input type="number" class="gramsHer" data-key="${key}" value="${assignment.gramsHer||''}" placeholder="e.g. 350"></div>
+            <div><label class="field">His portion (g)</label><input type="number" class="gramsHim" data-key="${key}" value="${assignment.gramsHim||''}" placeholder="e.g. 550"></div>
+          </div>
+        `;
+      }
+    }
+    container.appendChild(div);
+  });
+  container.querySelectorAll('.slotSelect').forEach(sel=>{
+    sel.addEventListener('change', async e=>{
+      const key=e.target.dataset.key;
+      if(!mealPlan[key]) mealPlan[key]={};
+      mealPlan[key].recipeId=e.target.value;
+      await saveAll();
+      renderMealPlan();
+      renderGroceries();
+    });
+  });
+  container.querySelectorAll('.gramsHer,.gramsHim').forEach(inp=>{
+    inp.addEventListener('input', async e=>{
+      const key=e.target.dataset.key;
+      const field=e.target.classList.contains('gramsHer')?'gramsHer':'gramsHim';
+      mealPlan[key][field]=parseFloat(e.target.value)||0;
+      await saveAll();
+      renderGroceries();
+    });
+  });
+}
+
+function renderGroceries(){
+  const totals={}; // foodKey -> grams
+  Object.keys(mealPlan).forEach(key=>{
+    const a=mealPlan[key];
+    if(!a.recipeId) return;
+    const recipe=recipes.find(r=>r.id===a.recipeId);
+    if(!recipe) return;
+    const baseTotal=recipe.ingredients.reduce((s,i)=>s+i.grams,0)||1;
+    const portionGrams=(a.gramsHer||0)+(a.gramsHim||0);
+    if(portionGrams<=0) return;
+    const scaleFactor = portionGrams/baseTotal;
+    recipe.ingredients.forEach(ing=>{
+      totals[ing.key]=(totals[ing.key]||0)+ing.grams*scaleFactor;
+    });
+  });
+  const wrap=document.getElementById('groceryList');
+  const keys=Object.keys(totals);
+  if(!keys.length){ wrap.innerHTML='<p class="sub">Assign recipes with portions in the meal planner and your grocery list builds itself.</p>'; return; }
+  const groups={protein:'Protein',carb:'Carbs',fat:'Fats & pantry',veg:'Vegetables'};
+  wrap.innerHTML='';
+  Object.keys(groups).forEach(cat=>{
+    const items=keys.filter(k=>k.startsWith(cat+'::'));
+    if(!items.length) return;
+    wrap.innerHTML+=`<div class="grocery-cat">${groups[cat]}</div>`;
+    items.forEach(k=>{
+      const food=findFood(k);
+      const checked=groceryChecked[k];
+      wrap.innerHTML+=`<div class="grocery-item"><label style="display:flex;align-items:center;gap:10px;flex:1;cursor:pointer;">
+        <input type="checkbox" class="groceryCheck" data-key="${k}" ${checked?'checked':''} style="width:18px;height:18px;accent-color:var(--amber);">
+        <span style="${checked?'text-decoration:line-through;color:var(--text-dim);':''}">${food.n}</span>
+      </label><span class="amt">${Math.round(totals[k])}g</span></div>`;
+    });
+  });
+  wrap.querySelectorAll('.groceryCheck').forEach(cb=>{
+    cb.addEventListener('change', async ()=>{
+      groceryChecked[cb.dataset.key]=cb.checked;
+      await saveAll();
+      renderGroceries();
+    });
+  });
+}
+
+document.getElementById('repeatWeekBtn').addEventListener('click', async ()=>{
+  if(!previousMealPlan){ alert('No previous week saved yet — use "Start new week" after you\'ve filled this one in to save it for next time.'); return; }
+  mealPlan=JSON.parse(JSON.stringify(previousMealPlan));
+  await saveAll();
+  renderMealPlan(); renderGroceries();
+});
+document.getElementById('newWeekBtn').addEventListener('click', async ()=>{
+  if(!confirm('Save this week as "last week" and start a fresh, empty week?')) return;
+  previousMealPlan=JSON.parse(JSON.stringify(mealPlan));
+  mealPlan={};
+  groceryChecked={};
+  await saveAll();
+  renderMealPlan(); renderGroceries();
+});
+
+/* ---------- FOOD SWAP TOOL ---------- */
+let swapState={origKey:'protein::Chicken breast, cooked', origGrams:150, swapKey:'protein::Salmon, cooked', swapGrams:150, matchMode:'protein'};
+
+function computeSwapDefault(){
+  const orig=findFood(swapState.origKey), swap=findFood(swapState.swapKey);
+  const mk=swapState.matchMode==='protein'?'p':swapState.matchMode==='carbs'?'c':swapState.matchMode==='fat'?'f':'cal';
+  const origAmt=orig[mk]*swapState.origGrams/100;
+  swapState.swapGrams = swap[mk]>0 ? Math.max(1,Math.round((origAmt/swap[mk])*100)) : 100;
+}
+function renderSwap(){
+  document.getElementById('swapOrig').innerHTML=foodOptions(swapState.origKey);
+  document.getElementById('swapWith').innerHTML=foodOptions(swapState.swapKey);
+  document.getElementById('swapOrigGrams').value=swapState.origGrams;
+  document.querySelectorAll('#swapMatchToggle button').forEach(b=>b.classList.toggle('active', b.dataset.m===swapState.matchMode));
+
+  const orig=findFood(swapState.origKey), swap=findFood(swapState.swapKey);
+  const o={cal:orig.cal*swapState.origGrams/100,p:orig.p*swapState.origGrams/100,c:orig.c*swapState.origGrams/100,f:orig.f*swapState.origGrams/100};
+  const s={cal:swap.cal*swapState.swapGrams/100,p:swap.p*swapState.swapGrams/100,c:swap.c*swapState.swapGrams/100,f:swap.f*swapState.swapGrams/100};
+
+  document.getElementById('swapGramsOut').innerHTML=`${swapState.swapGrams}g <span style="font-size:13px;color:var(--text-dim);">${swap.n}</span>`;
+  const slider=document.getElementById('swapSlider');
+  slider.max=Math.max(500, Math.round(swapState.swapGrams*3));
+  slider.value=swapState.swapGrams;
+
+  const pairs=[['Cal',o.cal,s.cal,0],['P',o.p,s.p,1],['C',o.c,s.c,1],['F',o.f,s.f,1]];
+  document.getElementById('swapDeltas').innerHTML=pairs.map(([label,ov,sv,dec])=>
+    `<span>${label} <b class="${deltaClass2(ov,sv)}">${sv.toFixed(dec)} (${pctDelta2(ov,sv)})</b></span>`
+  ).join('');
+}
+document.getElementById('swapOrig').addEventListener('change', e=>{swapState.origKey=e.target.value; computeSwapDefault(); renderSwap(); saveAll();});
+document.getElementById('swapWith').addEventListener('change', e=>{swapState.swapKey=e.target.value; computeSwapDefault(); renderSwap(); saveAll();});
+document.getElementById('swapOrigGrams').addEventListener('input', e=>{swapState.origGrams=Math.max(1,parseFloat(e.target.value)||1); computeSwapDefault(); renderSwap(); saveAll();});
+document.querySelectorAll('#swapMatchToggle button').forEach(btn=>{
+  btn.addEventListener('click', ()=>{swapState.matchMode=btn.dataset.m; computeSwapDefault(); renderSwap(); saveAll();});
+});
+document.getElementById('swapSlider').addEventListener('input', e=>{swapState.swapGrams=parseFloat(e.target.value); renderSwap(); saveAll();});
+let weightLogs={her:[],him:[]};
+let photoLogs={her:[],him:[]};
+
+function renderProgress(){
+  document.getElementById('wDate').valueAsDate = new Date();
+  document.getElementById('pDate').valueAsDate = new Date();
+  const log=[...weightLogs[activeProfile]].sort((a,b)=>a.date.localeCompare(b.date));
+  const hist=document.getElementById('weightHistory');
+  hist.innerHTML='';
+  log.slice().reverse().slice(0,8).forEach(e=>{
+    hist.innerHTML+=`<div class="weight-row"><span>${e.date}</span><span>${e.kg} kg</span></div>`;
+  });
+  const chartWrap=document.getElementById('weightChart');
+  if(log.length>=2){
+    const w=280,h=90,pad=8;
+    const vals=log.map(e=>e.kg);
+    const min=Math.min(...vals), max=Math.max(...vals);
+    const range=(max-min)||1;
+    const pts=log.map((e,i)=>{
+      const x=pad+i*((w-2*pad)/(log.length-1));
+      const y=h-pad-((e.kg-min)/range)*(h-2*pad);
+      return x+','+y;
+    }).join(' ');
+    chartWrap.innerHTML=`<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:90px;">
+      <polyline points="${pts}" fill="none" stroke="#E8A33D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>`;
+  } else {
+    chartWrap.innerHTML='<p class="sub">Log at least two entries to see a trend line.</p>';
+  }
+
+  const plog=[...photoLogs[activeProfile]].sort((a,b)=>b.date.localeCompare(a.date));
+  const phist=document.getElementById('photoHistory');
+  phist.innerHTML='';
+  plog.slice(0,8).forEach(e=>{
+    phist.innerHTML+=`<div class="photo-log-row"><span>${e.date}${e.note?' — '+e.note:''}</span><span>✓ logged</span></div>`;
+  });
+}
+
+document.getElementById('logWeight').addEventListener('click', async ()=>{
+  const date=document.getElementById('wDate').value;
+  const kg=parseFloat(document.getElementById('wKg').value);
+  if(!date||isNaN(kg)){alert('Add a date and weight.');return;}
+  weightLogs[activeProfile]=weightLogs[activeProfile].filter(e=>e.date!==date);
+  weightLogs[activeProfile].push({date,kg});
+  await saveAll();
+  document.getElementById('wKg').value='';
+  renderProgress();
+});
+document.getElementById('logPhoto').addEventListener('click', async ()=>{
+  const date=document.getElementById('pDate').value;
+  const note=document.getElementById('pNote').value.trim();
+  if(!date){alert('Add a date.');return;}
+  photoLogs[activeProfile]=photoLogs[activeProfile].filter(e=>e.date!==date);
+  photoLogs[activeProfile].push({date,note});
+  await saveAll();
+  document.getElementById('pNote').value='';
+  renderProgress();
+});
+
+/* ---------- NAV ---------- */
+document.getElementById('btnHer').addEventListener('click',()=>{activeProfile='her';switchProfile();});
+document.getElementById('btnHim').addEventListener('click',()=>{activeProfile='him';switchProfile();});
+function switchProfile(){
+  document.getElementById('btnHer').classList.toggle('active',activeProfile==='her');
+  document.getElementById('btnHim').classList.toggle('active',activeProfile==='him');
+  currentWkDay=0;
+  renderWorkouts(); renderMealPlan(); renderProgress();
+}
+document.querySelectorAll('.tabbtn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.tabbtn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.tabpanel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-'+btn.dataset.tab).classList.add('active');
+  });
+});
+document.querySelectorAll('[data-msub]').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('[data-msub]').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    currentMealSub=btn.dataset.msub;
+    document.getElementById('meal-plan-view').style.display=currentMealSub==='plan'?'block':'none';
+    document.getElementById('meal-recipes-view').style.display=currentMealSub==='recipes'?'block':'none';
+  });
+});
+
+/* ---------- PERSISTENCE ---------- */
+async function storageSet(key, value){
+  try{
+    if(typeof window.storage !== 'undefined' && window.storage){
+      const r = await window.storage.set(key, value);
+      if(r) return;
+    }
+  }catch(e){}
+  try{ localStorage.setItem(key, value); }catch(e){}
+}
+async function storageGet(key){
+  try{
+    if(typeof window.storage !== 'undefined' && window.storage){
+      const r = await window.storage.get(key);
+      if(r) return r;
+    }
+  }catch(e){}
+  try{
+    const v = localStorage.getItem(key);
+    return v!==null ? {value:v} : null;
+  }catch(e){ return null; }
+}
+async function saveAll(){
+  await storageSet('pair:data', JSON.stringify({mealPlan, previousMealPlan, groceryChecked, weightLogs, photoLogs, workoutLogs, swapState, wkLocation}));
+}
+async function loadAll(){
+  const res = await storageGet('pair:data');
+  if(res && res.value){
+    try{
+      const d=JSON.parse(res.value);
+      mealPlan=d.mealPlan||{};
+      previousMealPlan=d.previousMealPlan||null;
+      groceryChecked=d.groceryChecked||{};
+      weightLogs=d.weightLogs||{her:[],him:[]};
+      photoLogs=d.photoLogs||{her:[],him:[]};
+      workoutLogs=d.workoutLogs||{};
+      if(d.swapState) swapState=d.swapState;
+      if(d.wkLocation) wkLocation=d.wkLocation;
+    }catch(e){}
+  }
+  renderWorkouts();
+  renderMealPlan();
+  renderGroceries();
+  renderProgress();
+  renderSwap();
+
+  // Live shared recipe library — updates instantly for both of you
+  recipesCollection.orderBy('updatedAt','desc').onSnapshot(snapshot=>{
+    recipes = snapshot.docs.map(doc=>({id:doc.id, ...doc.data()}));
+    renderRecipeList();
+    renderMealPlan();
+    renderGroceries();
+  }, err=>{
+    console.error('Recipe sync error', err);
+  });
+}
+loadAll();
+</script>
+</body>
+</html>
